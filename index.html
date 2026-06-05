@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Kingcario Racer</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #1a1a2e; font-family: Arial; overflow: hidden; touch-action: none; }
+#gameCanvas { display: block; background: #2d3436; }
+#ui { position: absolute; top: 10px; left: 10px; color: white; font-size: 20px; font-weight: bold; }
+#controls { position: absolute; bottom: 20px; width: 100%; display: flex; justify-content: space-between; padding: 0 30px; }
+.btn { width: 80px; height: 80px; background: rgba(255,255,255,0.2); border: 3px solid white; border-radius: 50%; color: white; font-size: 30px; }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas"></canvas>
+<div id="ui">Score: <span id="score">0</span></div>
+<div id="controls">
+<button class="btn" id="leftBtn">←</button>
+<button class="btn" id="rightBtn">→</button>
+</div>
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let car = { x: canvas.width/2 - 25, y: canvas.height - 100, width: 50, height: 80, speed: 5 };
+let obstacles = [];
+let score = 0;
+let gameRunning = true;
+
+function drawCar() {
+ctx.fillStyle = '#ff4757';
+ctx.fillRect(car.x, car.y, car.width, car.height);
+ctx.fillStyle = '#2f3542';
+ctx.fillRect(car.x + 5, car.y + 10, 15, 20);
+ctx.fillRect(car.x + 30, car.y + 10, 15, 20);
+}
+
+function spawnObstacle() {
+let x = Math.random() * (canvas.width - 50);
+obstacles.push({ x: x, y: -80, width: 50, height: 80, speed: 3 + Math.random() * 2 });
+}function drawObstacle(obs) {
+ctx.fillStyle = '#ffa502';
+ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+}
+
+function update() {
+if (!gameRunning) return;
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+drawCar();
+obstacles.forEach((obs, i) => {
+obs.y += obs.speed;
+drawObstacle(obs);
+if (obs.y > canvas.height) {
+obstacles.splice(i, 1);
+score += 10;
+document.getElementById('score').innerText = score;
+}
+if (car.x < obs.x + obs.width && car.x + car.width > obs.x && car.y < obs.y + obs.height && car.y + car.height > obs.y) {
+gameRunning = false;
+alert('Game Over! Score: ' + score);
+}
+});
+requestAnimationFrame(update);
+}
+
+document.getElementById('leftBtn').ontouchstart = () => car.x -= car.speed * 10;
+document.getElementById('rightBtn').ontouchstart = () => car.x += car.speed * 10;
+
+setInterval(spawnObstacle, 1000);
+update();
+</script>
+</body>
+</html>
+  
